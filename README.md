@@ -1,145 +1,214 @@
-# LyricFlow for KDE
+# LyricFlow 🎵
 
-A lightweight lyrics widget for KDE Plasma that displays synchronized lyrics for your currently playing music.
+**Feel the Music, Follow the Lyrics.**
 
-LyricFlow monitors MPRIS-compatible music players, retrieves lyrics from LRCLIB, and displays them directly on your KDE Plasma desktop.
+LyricFlow is a lightweight lyrics widget for **KDE Plasma 6** that displays synchronized song lyrics directly in your desktop panel.
 
-## Features
+It integrates with Spotify and other MPRIS-compatible media players, retrieves available synchronized lyrics from [LRCLIB](https://lrclib.net/), and automatically manages its background service based on music playback.
 
-- **Automatic Player Detection** – Detects compatible MPRIS media players.
-- **Active Playback Detection** – Starts the backend only when at least one player is actively playing music.
-- **Automatic Backend Management** – Stops the backend when playback pauses, stops, or all players close.
-- **Synchronized Lyrics** – Displays lyrics synchronized with playback when synchronized lyrics are available.
-- **Spotify Integration** – Retrieves current track information through MPRIS.
-- **LRCLIB Integration** – Fetches lyrics using the LRCLIB API.
-- **Lightweight Background Monitoring** – Uses a small monitoring service to manage the backend.
-- **KDE Plasma Integration** – Displays lyrics through a native Plasma widget.
-- **Automatic Startup** – The player monitor starts automatically when you log in.
+<p align="center">
+  <img src="plasmoid/contents/icon.png" width="128" alt="LyricFlow Icon">
+</p>
 
-## Requirements
+## ✨ Features
 
+- 🎵 **Real-time Lyrics** – Display lyrics while listening to music.
+- 🎧 **Spotify Integration** – Detect Spotify playback through MPRIS.
+- 🔊 **MPRIS Support** – Compatible with other MPRIS-enabled media players.
+- 🌐 **LRCLIB Integration** – Retrieve synchronized lyrics when available.
+- ⚡ **Automatic Playback Detection** – Automatically starts the backend when music starts playing.
+- 💤 **Automatic Backend Management** – Stops the backend when no media player is actively playing.
+- 🪶 **Lightweight Monitoring** – Uses a small background monitoring service.
+- 🖥️ **KDE Plasma 6** – Designed for integration with the Plasma desktop panel.
+- 🔄 **Multiple Player Support** – Keeps the backend running if at least one supported player is playing.
+
+## 📸 Screenshots
+
+### LyricFlow with Spotify
+
+![LyricFlow Preview 1](docs/images/LyricFlow-preview-1.png)
+
+### LyricFlow with Audio Visualizer
+
+![LyricFlow Preview 2](docs/images/LyricFlow-preview-2.png)
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Widget Interface | QML |
+| Desktop Environment | KDE Plasma 6 |
+| Backend | Python |
+| GUI Framework | PySide6 |
+| Async Framework | qasync |
+| HTTP Server | aiohttp |
+| Media Integration | MPRIS / playerctl |
+| Lyrics Provider | LRCLIB |
+| Service Management | systemd (User Service) |
+
+## 📋 Requirements
+
+- Linux operating system
 - KDE Plasma 6
 - Python 3.11 or newer
 - `playerctl`
-- `systemd` user services
-- An MPRIS-compatible music player, such as:
-  - Spotify
-  - Brave Browser media playback
-  - Other MPRIS-compatible players
+- Internet connection for lyrics retrieval
+- An MPRIS-compatible media player
 
-## Installation
+Spotify is supported through its MPRIS interface.
 
-### 1. Clone the repository
+## 📦 Installation
+
+**Important:** The Plasma widget package and Python backend are separate components. Installing the `.plasmoid` package alone does not install the backend.
+
+### Method 1: Install from GitHub
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/pralaynaskar/LyricFlow.git
+```
+
+Enter the project directory:
+
+```bash
 cd LyricFlow
 ```
 
-### 2. Run the installer
+Make the installer executable:
 
 ```bash
-bash scripts/install.sh
+chmod +x scripts/install.sh
+```
+
+Run the installer:
+
+```bash
+./scripts/install.sh
 ```
 
 The installer automatically:
 
-- Checks the Python version.
-- Creates a dedicated Python virtual environment.
-- Installs the required dependencies.
-- Applies the qasync Python 3.15 compatibility fix.
-- Installs the KDE Plasma widget.
-- Configures the LyricFlow backend systemd service.
-- Configures and enables the automatic player monitor.
+1. Checks the Python version.
+2. Creates the LyricFlow virtual environment.
+3. Installs the required Python dependencies.
+4. Applies the required qasync compatibility patch.
+5. Installs the Plasma widget.
+6. Configures the backend systemd user service.
+7. Configures the playback monitoring service.
+8. Enables and starts the monitoring service.
 
-### 3. Add the Plasma widget
+### Method 2: Install the Plasma Widget Package
 
-1. Right-click the KDE Plasma desktop or panel.
-2. Select **Add Widgets**.
-3. Search for **LyricFlow**.
-4. Add the widget to your desktop or panel.
+Download the latest `.plasmoid` package from the KDE Store.
 
-No manual backend startup is required.
+Install it through KDE Plasma's widget installation interface.
 
-## How It Works
+**Note:** You must still install the Python backend separately using Method 1.
 
-LyricFlow uses two systemd user services.
+## ▶️ Usage
+
+After installation:
+
+1. Open Spotify or another MPRIS-compatible media player.
+2. Start playing music.
+3. LyricFlow automatically detects active playback.
+4. The backend starts automatically.
+5. Available synchronized lyrics appear in your Plasma panel.
+
+When playback stops or all media players are paused, the backend automatically shuts down.
+
+No manual backend startup is normally required.
+
+## ⚙️ Background Services
+
+LyricFlow uses two user-level systemd services.
 
 | Service | Purpose |
 |---|---|
-| `lyricflow-monitor.service` | Monitors MPRIS players and their playback states |
-| `lyricflow.service` | Runs the lyrics backend only during active playback |
+| `lyricflow.service` | Runs the Python lyrics backend |
+| `lyricflow-monitor.service` | Monitors media playback and manages the backend |
 
-### Automatic Backend Lifecycle
+### Check Monitoring Service
 
-```text
-              User Login
-                  |
-                  v
-        LyricFlow Monitor Starts
-                  |
-                  v
-         Detect MPRIS Players
-                  |
-                  v
-        Check Playback Status
-                  |
-             +----+----+
-             |         |
-          Playing   Not Playing
-             |         |
-             v         v
-       Start Backend  Stop Backend
-             |
-             v
-        Fetch Lyrics
-             |
-             v
-       Display in Widget
-             |
-             v
-       Monitor Continues
-             |
-             v
-       Playback Active?
-             |
-          No / Paused
-             |
-             v
-        Stop Backend
+```bash
+systemctl --user status lyricflow-monitor
 ```
 
-The monitor checks player playback states every three seconds.
+### Check Backend Service
 
-**Playback behaviour:**
+```bash
+systemctl --user status lyricflow
+```
 
-| Player state | Backend behaviour |
-|---|---|
-| Playing | Starts or remains running |
-| Paused | Stops if no other player is playing |
-| Stopped | Stops if no other player is playing |
-| No player open | Stops |
-| Another player is playing | Remains running |
+### Start Monitoring Service
 
-If multiple MPRIS players are available, the backend stays active as long as at least one reports `Playing`.
+```bash
+systemctl --user start lyricflow-monitor
+```
 
-## Project Structure
+### Stop Monitoring Service
+
+```bash
+systemctl --user stop lyricflow-monitor
+```
+
+### Restart Monitoring Service
+
+```bash
+systemctl --user restart lyricflow-monitor
+```
+
+### View Backend Logs
+
+```bash
+journalctl --user -u lyricflow -f
+```
+
+### View Monitoring Logs
+
+```bash
+journalctl --user -u lyricflow-monitor -f
+```
+
+## 🔌 Backend API
+
+The backend provides a local HTTP endpoint:
+
+```text
+http://127.0.0.1:5000/
+```
+
+The lyrics endpoint is:
+
+```text
+http://127.0.0.1:5000/lyrics
+```
+
+The Plasma widget communicates with the local backend to retrieve the current lyrics.
+
+The backend is designed to listen locally on `127.0.0.1`.
+
+## 📁 Project Structure
 
 ```text
 LyricFlow/
+│
 ├── backend/
-│   ├── lyrics/
-│   ├── manager.py
-│   ├── lrclib.py
+│   ├── main.py
 │   ├── constants.py
 │   ├── models.py
-│   ├── mpris_service.py
+│   ├── manager.py
+│   ├── lrclib.py
 │   ├── lyrics_provider.py
-│   └── main.py
+│   ├── mpris_service.py
+│   └── lyrics/
+│       └── base.py
 │
 ├── plasmoid/
 │   ├── metadata.json
 │   └── contents/
+│       ├── icon.png
 │       └── ui/
 │           └── main.qml
 │
@@ -149,105 +218,110 @@ LyricFlow/
 │   └── player-monitor.sh
 │
 ├── docs/
+│   └── images/
+│
+├── dist/
+│
 ├── LICENSE
 └── README.md
 ```
 
-## Service Management
+## 🎼 Lyrics Provider
 
-### Check Player Monitor
+LyricFlow uses [LRCLIB](https://lrclib.net/) to retrieve synchronized lyrics.
 
-```bash
-systemctl --user status lyricflow-monitor
-```
+- No API key is required.
+- Synchronized lyrics are used when available.
+- Lyrics availability depends on the LRCLIB database.
+- Not every song has synchronized lyrics.
 
-### Check Backend
+LyricFlow does not guarantee lyrics for every track.
 
-```bash
-systemctl --user status lyricflow
-```
+## 🗑️ Uninstallation
 
-### View Backend Logs
-
-```bash
-journalctl --user -u lyricflow -f
-```
-
-### View Monitor Logs
+To remove LyricFlow, navigate to the project directory:
 
 ```bash
-journalctl --user -u lyricflow-monitor -f
+cd LyricFlow
 ```
 
-### Enable Automatic Playback Detection
+Make the uninstaller executable:
 
 ```bash
-systemctl --user enable --now lyricflow-monitor
+chmod +x scripts/uninstall.sh
 ```
 
-### Disable Automatic Playback Detection
+Run:
 
 ```bash
-systemctl --user disable --now lyricflow-monitor
+./scripts/uninstall.sh
 ```
 
-### Restart the Monitor
+The uninstaller removes:
 
-```bash
-systemctl --user restart lyricflow-monitor
-```
+- LyricFlow monitoring service.
+- LyricFlow backend service.
+- Installed Plasma widget.
+- LyricFlow application data and virtual environment.
+- LyricFlow cache.
 
-## API
+The project source directory is not deleted automatically.
 
-The backend runs locally at:
+## ⚠️ Limitations
 
-```text
-http://127.0.0.1:5000/
-```
+- Synchronized lyrics are only available when LRCLIB has a matching result.
+- An internet connection is required to retrieve lyrics.
+- The Python backend must be installed separately from the Plasma widget package.
+- Spotify integration depends on MPRIS metadata and playback information.
+- Other media players require MPRIS compatibility and `playerctl` support.
+- LyricFlow is designed for KDE Plasma 6.
 
-Lyrics endpoint:
+## 🔒 Privacy
 
-```text
-http://127.0.0.1:5000/lyrics
-```
+LyricFlow uses a local backend running on your computer.
 
-The API is intended for local communication between the backend and Plasma widget.
+- The local HTTP server listens on `127.0.0.1`.
+- Media information is obtained through MPRIS.
+- Lyrics are retrieved from LRCLIB.
+- No Spotify Web API credentials are required.
 
-## Lyrics Provider
+## 📜 License
 
-LyricFlow uses [LRCLIB](https://lrclib.net/) to retrieve lyrics.
+This project is licensed under the **MIT License**.
 
-- No API key required.
-- Supports synchronized lyrics when available.
-- Unsynchronized lyrics may not provide line-by-line playback synchronization.
-- Lyrics availability depends on the track and LRCLIB database.
+See the [LICENSE](LICENSE) file for details.
 
-## Technologies Used
+## 🤝 Contributing
 
-- Python
-- PySide6
-- asyncio
-- qasync
-- aiohttp
-- dbus-fast
-- MPRIS
-- playerctl
-- QML
-- KDE Plasma
-- systemd
-- LRCLIB API
+Contributions, suggestions, and bug reports are welcome.
 
-## License
+1. Fork this repository.
+2. Create a new branch.
+3. Make your changes.
+4. Test your changes.
+5. Submit a pull request.
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+## 🐛 Issues and Feedback
 
-## Author
+If you encounter any bugs or problems, please open an issue:
 
-**Pralay Naskar**
+[GitHub Issues](https://github.com/pralaynaskar/LyricFlow/issues)
 
-- GitHub: [@pralaynaskar](https://github.com/pralaynaskar)
-- Project: [LyricFlow](https://github.com/pralaynaskar/LyricFlow)
+## 🔗 Links
+
+- **GitHub Repository:** https://github.com/pralaynaskar/LyricFlow
+- **GitHub Issues:** https://github.com/pralaynaskar/LyricFlow/issues
+- **LRCLIB:** https://lrclib.net/
+- **KDE Plasma:** https://kde.org/plasma-desktop/
 
 ---
 
-Made with ❤️ for KDE Plasma and Linux music lovers.
+<p align="center">
+
+**LyricFlow**
+
+*Feel the Music, Follow the Lyrics.* 🎵
+
+Made with ❤️ for KDE Plasma.
+
+</p>

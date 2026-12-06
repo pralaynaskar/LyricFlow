@@ -5,14 +5,15 @@
     "Name": "LyricFlow",
     "License": "MIT",
     "Description": "A KDE Plasma widget for displaying synchronized music lyrics",
-    "Version": "1.0",
+    "Version": "1.0.0",
     "Website": "https://github.com/pralaynaskar/LyricFlow",
     "Category": "Multimedia",
     "Authors": [
       {
         "Name": "Pralay Naskar"
       }
-    ]
+    ],
+    "Icon": "/icon.png"
   },
   "X-Plasma-API-Minimum-Version": "6.0"
 }

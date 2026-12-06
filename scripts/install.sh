@@ -41,6 +41,13 @@ if ! python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)';
 fi
 
 PYTHON_VERSION=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+
+if ! command -v playerctl &>/dev/null; then
+    echo -e "${RED}✗ playerctl is not installed.${NC}"
+    echo "Install it with: sudo dnf install playerctl"
+    exit 1
+fi
+
 echo -e "${GREEN}✓ Python $PYTHON_VERSION found${NC}"
 
 for file in "$BACKEND_MAIN" "$PROJECT_DIR/plasmoid/metadata.json" "$PROJECT_DIR/plasmoid/contents/ui/main.qml"; do

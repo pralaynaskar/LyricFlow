@@ -86,8 +86,11 @@ async def main():
             await runner.cleanup()
 
     except Exception as e:
-        logger.error(f"CRITICAL FAILURE during startup: {e}", exc_info=True)
-        return
+        logger.critical(
+            f"CRITICAL FAILURE during startup: {e}",
+            exc_info=True
+        )
+        raise
 
 async def handle_plasmoid_request(request):
     provider = request.app['lyrics_provider']
