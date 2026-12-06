@@ -28,10 +28,12 @@ It integrates with Spotify and other MPRIS-compatible media players, retrieves a
 ### LyricFlow with Spotify
 
 ![LyricFlow Preview 1](docs/images/LyricFlow-preview-1.png)
+![LyricFlow Preview 3](docs/images/LyricFlow-preview-3.png)
 
 ### LyricFlow with Audio Visualizer
 
 ![LyricFlow Preview 2](docs/images/LyricFlow-preview-2.png)
+![LyricFlow Preview 4](docs/images/LyricFlow-preview-4.png)
 
 ## 🛠️ Technology Stack
 
