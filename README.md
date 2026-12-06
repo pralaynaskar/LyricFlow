@@ -1,3 +1,4 @@
+[![Get it on KDE Store](https://img.shields.io/badge/KDE%20Store-Get%20LyricFlow-1D99F3?logo=kde&logoColor=white)](https://www.opendesktop.org/p/2383664/)
 # LyricFlow 🎵
 
 **Feel the Music, Follow the Lyrics.**
