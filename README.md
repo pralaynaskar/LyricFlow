@@ -213,6 +213,17 @@ The Plasma widget communicates with the local backend to retrieve the current ly
 
 The backend is designed to listen locally on `127.0.0.1`.
 
+### Automatic Backend Management
+
+LyricFlow uses two separate background services:
+
+- **Monitoring Service:** Starts automatically at login and continuously monitors MPRIS-compatible media players.
+- **Backend Service:** Starts automatically when at least one supported media player begins playing music.
+
+The monitoring service remains active even when no music is playing. The backend service automatically stops when all detected media players are paused or stopped, helping reduce unnecessary resource usage.
+
+No manual backend startup or shutdown is normally required.
+
 ### `GET /lyrics`
 
 Returns the current lyrics and track metadata as JSON.
