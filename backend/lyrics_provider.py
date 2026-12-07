@@ -19,6 +19,7 @@ class LyricsProvider(QObject):
         super().__init__()
         self.mpris = mpris_service
         self.lyrics_api = lyrics_manager
+        self._current_track = TrackData.empty()
 
         self._lyrics_lines = []
         self._timestamped_lyrics = []
@@ -26,6 +27,7 @@ class LyricsProvider(QObject):
         self._current_lyric = ""
         self._last_track_id = ""
         self._last_cached_lyric = ""
+        self.cache_enabled = True
         self.timer = QTimer()
         self.timer.timeout.connect(self.update_state)
         self._fetch_task = None
@@ -47,6 +49,8 @@ class LyricsProvider(QObject):
     async def _async_update_wrapper(self):
         try:
             track = await self.mpris.get_current_track()
+            self._current_track = track
+
             if track.player is not None and track.status == "Playing":  # ← audit fix #1
                 self.sync_logic(track)
         except Exception as e:
@@ -137,7 +141,25 @@ class LyricsProvider(QObject):
         result.sort(key=lambda x: x[0])
         return result
 
+    def set_cache_enabled(self, enabled: bool):
+        self.cache_enabled = bool(enabled)
+        logger.info("Lyric cache %s", "enabled" if self.cache_enabled else "disabled")
+
+    def clear_cache(self):
+        try:
+            if os.path.exists(CACHE_FILE):
+                os.remove(CACHE_FILE)
+            self._last_cached_lyric = ""
+            logger.info("Lyric cache cleared")
+            return True
+        except OSError as e:
+            logger.error("Failed to clear lyric cache: %s", e)
+            return False
+
     def _write_to_cache(self, text: str):
+        if not self.cache_enabled:
+            return
+
         try:
             if text == self._last_cached_lyric:
                 return
