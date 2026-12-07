@@ -22,6 +22,24 @@ It integrates with Spotify and other MPRIS-compatible media players, retrieves a
 - 🪶 **Lightweight Monitoring** – Uses a small background monitoring service.
 - 🖥️ **KDE Plasma 6** – Designed for integration with the Plasma desktop panel.
 - 🔄 **Multiple Player Support** – Keeps the backend running if at least one supported player is playing.
+- ⚙️ **Configurable Display** – Show or hide lyrics, song title, artist, and album.
+- 💾 **Cache Management** – Enable or disable lyric caching.
+- 🗑️ **Clear Lyric Cache** – Clear stored lyrics directly from widget settings.
+
+## ⚙️ Configuration
+
+LyricFlow provides configurable display and cache settings.
+
+Open the LyricFlow widget settings and select **General**.
+
+- **Show lyrics** – Show or hide the current synchronized lyric.
+- **Show song title** – Display the current track title.
+- **Show artist name** – Display the artist.
+- **Show album name** – Display the album.
+- **Enable lyric cache** – Enable or disable saving the current lyric to the local cache.
+- **Clear lyric cache** – Remove the currently stored lyric cache.
+
+The Clear Lyric Cache button requires the backend to be running. Start music playback to start the backend automatically.
 
 ## 📸 Screenshots
 
@@ -192,28 +210,57 @@ The Plasma widget communicates with the local backend to retrieve the current ly
 
 The backend is designed to listen locally on `127.0.0.1`.
 
+### `GET /lyrics`
+
+Returns the current lyrics and track metadata as JSON.
+
+Response fields:
+- `lyrics` – Full lyrics text.
+- `current_index` – Index of the currently active lyric line.
+- `current_lyric` – Current lyric line.
+- `track` – Current track metadata:
+  - `player` – Media player name.
+  - `title` – Song title.
+  - `artist` – Artist name.
+  - `album` – Album name.
+
+The optional `cache_enabled` query parameter controls whether the current lyric is saved to the local cache.
+
+### `POST /cache/clear`
+
+Clears the currently stored lyric cache.
+
+Successful response:
+
+```json
+{
+  "success": true
+}
+
 ## 📁 Project Structure
 
 ```text
 LyricFlow/
-│
 ├── backend/
-│   ├── main.py
+│   ├── lyrics/
+│   │   └── base.py
 │   ├── constants.py
-│   ├── models.py
-│   ├── manager.py
-│   ├── lrclib.py
 │   ├── lyrics_provider.py
-│   ├── mpris_service.py
-│   └── lyrics/
-│       └── base.py
+│   ├── lrclib.py
+│   ├── main.py
+│   ├── manager.py
+│   ├── models.py
+│   └── mpris_service.py
 │
 ├── plasmoid/
 │   ├── metadata.json
 │   └── contents/
-│       ├── icon.png
+│       ├── config/
+│       │   ├── config.qml
+│       │   └── main.xml
 │       └── ui/
-│           └── main.qml
+│           ├── main.qml
+│           └── configGeneral.qml
 │
 ├── scripts/
 │   ├── install.sh
@@ -221,12 +268,12 @@ LyricFlow/
 │   └── player-monitor.sh
 │
 ├── docs/
-│   └── images/
+│   └── architecture/
 │
 ├── dist/
 │
-├── LICENSE
-└── README.md
+├── README.md
+└── LICENSE
 ```
 
 ## 🎼 Lyrics Provider
