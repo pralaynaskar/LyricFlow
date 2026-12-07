@@ -24,7 +24,7 @@ VENV_PYTHON="$VENV_DIR/bin/python"
 
 echo ""
 echo "╔══════════════════════════════════════╗"
-echo "║     LyricFlow for KDE — Install    ║"
+echo "║     LyricFlow for KDE — Install      ║"
 echo "╚══════════════════════════════════════╝"
 echo ""
 
@@ -151,6 +151,8 @@ cat > "$SERVICE_FILE" <<EOF
 [Unit]
 Description=LyricFlow Backend
 Documentation=https://github.com/pralaynaskar/LyricFlow
+StartLimitBurst=5
+StartLimitIntervalSec=60
 
 [Service]
 Type=simple
@@ -158,8 +160,6 @@ WorkingDirectory=$PROJECT_DIR
 ExecStart=$VENV_PYTHON $BACKEND_MAIN
 Restart=on-failure
 RestartSec=10
-StartLimitBurst=5
-StartLimitIntervalSec=60
 EOF
 
 # Player monitor service.
