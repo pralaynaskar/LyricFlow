@@ -1,4 +1,5 @@
 [![Get it on KDE Store](https://img.shields.io/badge/KDE%20Store-Get%20LyricFlow-1D99F3?logo=kde&logoColor=white)](https://www.opendesktop.org/p/2383664/)
+
 # LyricFlow 🎵
 
 **Feel the Music, Follow the Lyrics.**
@@ -13,7 +14,7 @@ It integrates with Spotify and other MPRIS-compatible media players, retrieves a
 
 ## ✨ Features
 
-- 🎵 **Real-time Lyrics** – Display lyrics while listening to music.
+- 🎵 **Real-time Lyrics** – Display synchronized lyrics while listening to music.
 - 🎧 **Spotify Integration** – Detect Spotify playback through MPRIS.
 - 🔊 **MPRIS Support** – Compatible with other MPRIS-enabled media players.
 - 🌐 **LRCLIB Integration** – Retrieve synchronized lyrics when available.
@@ -39,18 +40,20 @@ Open the LyricFlow widget settings and select **General**.
 - **Enable lyric cache** – Enable or disable saving the current lyric to the local cache.
 - **Clear lyric cache** – Remove the currently stored lyric cache.
 
-The Clear Lyric Cache button requires the backend to be running. Start music playback to start the backend automatically.
+The **Clear Lyric Cache** button requires the backend to be running. Start music playback to start the backend automatically.
 
 ## 📸 Screenshots
 
 ### LyricFlow with Spotify
 
 ![LyricFlow Preview 1](docs/images/LyricFlow-preview-1.png)
+
 ![LyricFlow Preview 3](docs/images/LyricFlow-preview-3.png)
 
 ### LyricFlow with Audio Visualizer
 
 ![LyricFlow Preview 2](docs/images/LyricFlow-preview-2.png)
+
 ![LyricFlow Preview 4](docs/images/LyricFlow-preview-4.png)
 
 ## 🛠️ Technology Stack
@@ -121,11 +124,11 @@ The installer automatically:
 
 ### Method 2: Install the Plasma Widget Package
 
-Download the latest `.plasmoid` package from the KDE Store.
+Download the latest `.plasmoid` package from the [KDE Store](https://www.opendesktop.org/p/2383664/).
 
 Install it through KDE Plasma's widget installation interface.
 
-**Note:** You must still install the Python backend separately using Method 1.
+**Note:** You must still install the Python backend separately. Follow Method 1 to install and configure the backend and its required services.
 
 ## ▶️ Usage
 
@@ -137,7 +140,7 @@ After installation:
 4. The backend starts automatically.
 5. Available synchronized lyrics appear in your Plasma panel.
 
-When playback stops or all media players are paused, the backend automatically shuts down.
+When playback stops or all supported media players are paused, the backend automatically shuts down.
 
 No manual backend startup is normally required.
 
@@ -215,6 +218,7 @@ The backend is designed to listen locally on `127.0.0.1`.
 Returns the current lyrics and track metadata as JSON.
 
 Response fields:
+
 - `lyrics` – Full lyrics text.
 - `current_index` – Index of the currently active lyric line.
 - `current_lyric` – Current lyric line.
@@ -236,6 +240,7 @@ Successful response:
 {
   "success": true
 }
+```
 
 ## 📁 Project Structure
 
@@ -361,6 +366,7 @@ If you encounter any bugs or problems, please open an issue:
 
 - **GitHub Repository:** https://github.com/pralaynaskar/LyricFlow
 - **GitHub Issues:** https://github.com/pralaynaskar/LyricFlow/issues
+- **KDE Store:** https://www.opendesktop.org/p/2383664/
 - **LRCLIB:** https://lrclib.net/
 - **KDE Plasma:** https://kde.org/plasma-desktop/
 
