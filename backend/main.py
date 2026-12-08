@@ -45,6 +45,7 @@ async def main():
         server_app.router.add_get('/', handle_plasmoid_request)
         server_app.router.add_get('/lyrics', handle_lyrics_request)
         server_app.router.add_post('/cache/clear', handle_clear_cache)
+        server_app.router.add_post('/lyrics/refresh', handle_lyrics_refresh)
 
         runner = web.AppRunner(server_app)
         await runner.setup()
@@ -107,22 +108,40 @@ async def handle_lyrics_request(request):
     provider = request.app['lyrics_provider']
     cache_enabled = request.query.get('cache_enabled', 'true').lower() in ('1', 'true', 'yes', 'on')
     provider.set_cache_enabled(cache_enabled)
+    try:
+        provider.lyric_offset_ms = max(-5000, min(5000, int(request.query.get("offset_ms", 0))))
+    except (TypeError, ValueError):
+        provider.lyric_offset_ms = 0
 
     return web.json_response(
         {
             "lyrics": provider.lyrics_lines,
             "current_index": provider.current_index,
             "current_lyric": provider.current_lyric,
+            "status": provider.lyrics_status,
             "track": {
                 "player": provider._current_track.player,
                 "title": provider._current_track.title,
                 "artist": provider._current_track.artist,
                 "album": provider._current_track.album,
+                "position": provider._current_track.position,
+                "duration": provider._current_track.duration,
             },
         },
         headers={
             'Access-Control-Allow-Origin': '*',
         }
+    )
+
+
+async def handle_lyrics_refresh(request):
+    provider = request.app['lyrics_provider']
+    success = await provider.refresh_lyrics()
+
+    return web.json_response(
+        {"success": success},
+        status=200 if success else 400,
+        headers={"Access-Control-Allow-Origin": "*"},
     )
 
 

@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.pralay.lyricflow.dev",
+        "Name": "LyricFlow Dev",
+        "License": "MIT",
+        "Description": "A KDE Plasma widget for displaying synchronized music lyrics",
+        "Version": "1.2.0-dev",
+        "Website": "https://github.com/pralaynaskar/LyricFlow",
+        "Category": "Multimedia",
+        "Authors": [
+            {
+                "Name": "Pralay Naskar"
+            }
+        ],
+        "Icon": "/icon.png"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

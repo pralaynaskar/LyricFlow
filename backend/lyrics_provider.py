@@ -25,9 +25,11 @@ class LyricsProvider(QObject):
         self._timestamped_lyrics = []
         self._current_index = -1
         self._current_lyric = ""
+        self._lyrics_status = "idle"
         self._last_track_id = ""
         self._last_cached_lyric = ""
         self.cache_enabled = True
+        self.lyric_offset_ms = 0
         self.timer = QTimer()
         self.timer.timeout.connect(self.update_state)
         self._fetch_task = None
@@ -51,8 +53,14 @@ class LyricsProvider(QObject):
             track = await self.mpris.get_current_track()
             self._current_track = track
 
-            if track.player is not None and track.status == "Playing":  # ← audit fix #1
+            if track.player is None or not track.title:
+                self._lyrics_status = "idle"
+            elif track.status == "Playing":
                 self.sync_logic(track)
+            elif track.status == "Paused":
+                self._lyrics_status = "paused"
+            else:
+                self._lyrics_status = "idle"
         except Exception as e:
             logger.error(f"Error in wrapper: {e}")
 
@@ -66,6 +74,7 @@ class LyricsProvider(QObject):
             self._lyrics_lines = []
             self._current_index = -1
             self._current_lyric = ""
+            self._lyrics_status = "searching"
             self.currentIndexChanged.emit()
             self.lyricsLinesChanged.emit()
 
@@ -80,9 +89,10 @@ class LyricsProvider(QObject):
         if not self._timestamped_lyrics:
             return
 
+        adjusted_position = track.position + (self.lyric_offset_ms / 1000.0)
         new_index = self._current_index
         for i, (ts, text) in enumerate(self._timestamped_lyrics):
-            if track.position >= ts:
+            if adjusted_position >= ts:
                 new_index = i
             else:
                 break
@@ -102,17 +112,20 @@ class LyricsProvider(QObject):
                 if parsed:
                     self._timestamped_lyrics = parsed
                     self._lyrics_lines = [l for _, l in self._timestamped_lyrics]
+                    self._lyrics_status = "available"
                     logger.info("✓ Synced lyrics loaded successfully")
                 else:
                     logger.warning("Lyrics returned but no timestamps found — skipping")
                     self._timestamped_lyrics = []
                     self._lyrics_lines = []
+                    self._lyrics_status = "not_found"
 
                 self.lyricsLinesChanged.emit()
                 self.sync_logic(track)
             else:
                 self._current_lyric = ""
                 self._current_index = -1
+                self._lyrics_status = "not_found"
                 self.currentIndexChanged.emit()
                 self._write_to_cache(self._current_lyric)
 
@@ -121,7 +134,33 @@ class LyricsProvider(QObject):
             return
 
         except Exception as e:
+            self._lyrics_status = "error"
             logger.error(f"Failed to fetch lyrics: {e}")
+
+    async def refresh_lyrics(self):
+        track = self._current_track
+
+        if track.player is None or not track.title:
+            return False
+
+        if self._fetch_task and not self._fetch_task.done():
+            self._fetch_task.cancel()
+
+        self._timestamped_lyrics = []
+        self._lyrics_lines = []
+        self._current_index = -1
+        self._current_lyric = ""
+        self._lyrics_status = "searching"
+
+        self.currentIndexChanged.emit()
+        self.lyricsLinesChanged.emit()
+
+        self._fetch_task = asyncio.create_task(
+            self.fetch_new_song_lyrics(track)
+        )
+
+        logger.info("Manual lyrics refresh requested")
+        return True
 
     def parse_synced_lyrics(self, synced_lyrics):
         if not synced_lyrics or not isinstance(synced_lyrics, str):
@@ -177,6 +216,10 @@ class LyricsProvider(QObject):
     @Property(int, notify=currentIndexChanged)
     def current_index(self):
         return self._current_index
+
+    @Property(str)
+    def lyrics_status(self):
+        return self._lyrics_status
 
     @Property(str, notify=currentIndexChanged)
     def current_lyric(self):
