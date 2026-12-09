@@ -134,11 +134,43 @@ if [ ! -d "$PROJECT_DIR/plasmoid" ]; then
     exit 1
 fi
 
-rm -rf "$PLASMOID_DEST"
-mkdir -p "$PLASMOID_DEST"
-cp -r "$PROJECT_DIR/plasmoid/contents" "$PLASMOID_DEST/"
-cp "$PROJECT_DIR/plasmoid/metadata.json" "$PLASMOID_DEST/"
-echo -e "${GREEN}✓ Plasmoid installed to $PLASMOID_DEST${NC}"
+STAGING_DIR="${PLASMOID_DEST}.staging"
+BACKUP_DIR="${PLASMOID_DEST}.backup"
+
+rm -rf "$STAGING_DIR"
+mkdir -p "$STAGING_DIR"
+
+cp -r "$PROJECT_DIR/plasmoid/contents" "$STAGING_DIR/"
+cp "$PROJECT_DIR/plasmoid/metadata.json" "$STAGING_DIR/"
+
+python3 - "$STAGING_DIR/metadata.json" <<'PYMETA'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as f:
+    metadata = json.load(f)
+
+if metadata.get("KPackageStructure") != "Plasma/Applet":
+    raise SystemExit("ERROR: Invalid Plasma package structure")
+
+if metadata.get("KPlugin", {}).get("Id") != "org.pralay.lyricflow":
+    raise SystemExit("ERROR: Package is not the stable LyricFlow widget")
+PYMETA
+
+rm -rf "$BACKUP_DIR"
+if [ -d "$PLASMOID_DEST" ]; then
+    mv "$PLASMOID_DEST" "$BACKUP_DIR"
+fi
+
+if mv "$STAGING_DIR" "$PLASMOID_DEST"; then
+    rm -rf "$BACKUP_DIR"
+else
+    [ ! -d "$BACKUP_DIR" ] || mv "$BACKUP_DIR" "$PLASMOID_DEST"
+    echo -e "${RED}✗ Installation failed; previous widget restored${NC}"
+    exit 1
+fi
+
+echo -e "${GREEN}✓ Stable plasmoid installed to $PLASMOID_DEST${NC}"
 
 # ── Step 4: Configure player monitor and backend ──────────────────────────────
 echo ""

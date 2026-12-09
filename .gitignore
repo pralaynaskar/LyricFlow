@@ -82,3 +82,6 @@ app/toDelete/CMakeLists.txt.user
 /build*/
 /.idea
 .idea/LyricTicker.iml
+
+# Development-only widget; excluded from public releases
+/plasmoid-dev/
